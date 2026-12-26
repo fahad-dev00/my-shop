@@ -1,0 +1,18 @@
+:root{--deep:#4a0000;--main:#7a0505;--gold:#d99a66;--bg:#fff9f5;--card:#fff;--ink:#2a1414;--line:#f0ded3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Hind Siliguri',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--deep);display:flex;justify-content:space-between;align-items:center;padding:8px 14px}
+header img{height:52px}header a{color:#fff;text-decoration:none;font-weight:700}
+.hero{background:linear-gradient(135deg,var(--deep),var(--main));color:#fff;text-align:center;padding:32px 16px}
+.hero h1{margin:0;font-size:1.6rem}.hero p{color:var(--gold);margin:6px 0 0}
+main{max-width:1000px;margin:auto;padding:16px 12px 90px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--line)}
+.price{color:var(--main);font-weight:700;font-size:1.1rem}s{color:#8a7570;margin-right:6px;font-weight:400}
+.badge{position:absolute;top:16px;left:16px;background:var(--gold);color:var(--deep);font-weight:700;border-radius:20px;padding:1px 10px}
+input,textarea,button,select{font:inherit;width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;background:#fff;color:var(--ink)}
+button{background:var(--main);color:#fff;border:0;font-weight:700;cursor:pointer}.item button{margin:auto 0 0}
+.box{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;white-space:pre-line}
+.chat{position:fixed;right:12px;bottom:12px;display:flex;gap:8px}
+.chat a{background:#128c4a;color:#fff;padding:10px 16px;border-radius:30px;text-decoration:none;font-weight:700}.chat a+a{background:#0866ff}

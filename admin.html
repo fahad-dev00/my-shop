@@ -1,0 +1,34 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>SellZone Dashboard</title></head><body>
+<header><img src="logo.png" alt="SellZone"><a href="index.html">দোকান</a></header><main>
+<div id="login"><input id="pw" type="password" placeholder="পাসওয়ার্ড"><button id="in">লগইন</button></div>
+<div id="panel" hidden><div class="box"><h2>পণ্য যোগ / এডিট</h2><input id="n" placeholder="নাম"><input id="pr" type="number" placeholder="দাম"><input id="of" type="number" placeholder="অফার দাম (না থাকলে খালি)"><textarea id="d" placeholder="বিবরণ"></textarea><input id="f" type="file" accept="image/*"><button id="save">সেভ করুন</button></div>
+<h2>অর্ডার</h2><b id="sales"></b><div id="orders"></div><h2>সব পণ্য</h2><div class="grid" id="list"></div></div></main>
+<script src="config.js"></script><script>
+let password='',editing='';
+const call=b=>api({...b,password});
+const run=fn=>async()=>{try{await fn()}catch(e){alert(e.message)}};
+const fill=p=>{editing=p.id||'';$('n').value=p.name||'';$('pr').value=p.price||'';$('of').value=p.offer||'';$('d').value=p.details||'';$('f').value=''};
+async function load(){
+  const {orders}=await call({action:'orders'}),{products}=await api();
+  $('sales').textContent='মোট বিক্রি: ৳'+orders.filter(o=>o.status==='বিক্রি হয়েছে').reduce((s,o)=>s+Number(o.total),0);
+  $('orders').replaceChildren(...orders.reverse().map(o=>{
+    const s=el('select',{},...['নতুন','পাঠানো হয়েছে','বিক্রি হয়েছে','বাতিল'].map(t=>el('option',{textContent:t})));
+    s.value=o.status;s.onchange=run(async()=>{await call({action:'status',id:o.id,status:s.value});await load()});
+    return el('div',{className:'box'},`${o.id}\n${o.name}, ${o.phone}\n${o.address}\n${o.items}\nমোট ৳${o.total}`,s);
+  }));
+  $('list').replaceChildren(...products.map(p=>el('div',{className:'item'},el('img',{src:p.image}),el('b',{textContent:p.name}),el('span',{textContent:'৳'+p.price+(p.offer?' → ৳'+p.offer:'')}),
+    el('button',{textContent:'এডিট',onclick:()=>{fill(p);scrollTo(0,0)}}),
+    el('button',{textContent:'ডিলিট',onclick:run(async()=>{if(confirm('মুছবেন?')){await call({action:'delete',id:p.id});await load()}})}))));
+}
+const shrink=async file=>{const b=await createImageBitmap(file),k=Math.min(1,800/Math.max(b.width,b.height)),c=el('canvas',{width:b.width*k,height:b.height*k}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8).split(',')[1]};
+$('in').onclick=run(async()=>{password=$('pw').value;await load();$('login').hidden=true;$('panel').hidden=false});
+$('save').onclick=run(async()=>{
+  const name=$('n').value.trim(),price=Number($('pr').value),offer=Number($('of').value),file=$('f').files[0];
+  if(!name||!(price>0))throw new Error('নাম আর দাম দিন');
+  if(offer&&offer>=price)throw new Error('অফার দাম আসল দামের চেয়ে কম হতে হবে');
+  if(!editing&&!file)throw new Error('ছবি দিন');
+  $('save').disabled=true;
+  try{await call({action:'save',id:editing,name,price,offer,details:$('d').value,photo:file?await shrink(file):''});fill({});await load()}
+  finally{$('save').disabled=false}
+});
+</script></body></html>

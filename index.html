@@ -1,0 +1,38 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>SellZone</title></head><body>
+<header><img src="logo.png" alt="SellZone"><a href="#cart">🛒 <span id="count">0</span></a></header>
+<section class="hero"><h1>পছন্দের পণ্য, ঘরে বসেই</h1><p>ক্যাশ অন ডেলিভারি • অফার চলছে</p></section>
+<main><div class="grid" id="list">লোড হচ্ছে...</div>
+<section class="box" id="cart"><h2>আপনার কার্ট</h2><div id="rows">কার্ট খালি</div><b id="total"></b>
+<input id="cn" placeholder="আপনার নাম"><input id="cp" placeholder="মোবাইল নম্বর" inputmode="tel"><textarea id="ca" placeholder="পুরো ঠিকানা"></textarea><button id="order">অর্ডার করুন</button></section></main>
+<div class="chat"><a id="wa">WhatsApp</a><a id="ms">Messenger</a></div>
+<script src="config.js"></script><script>
+$('wa').href='https://wa.me/'+CFG.whatsapp;$('ms').href='https://m.me/'+CFG.messenger;
+const cart=new Map(),now=p=>p.offer&&p.offer<p.price?p.offer:p.price;
+function draw(){
+  const all=[...cart.values()];
+  $('count').textContent=all.reduce((s,c)=>s+c.q,0);
+  $('rows').replaceChildren(...all.map(c=>el('p',{},`${c.p.name} × ${c.q} = ৳${now(c.p)*c.q}`,el('button',{textContent:'১টি কমান',onclick:()=>{if(!--c.q)cart.delete(c.p.id);draw()}}))));
+  if(!all.length)$('rows').textContent='কার্ট খালি';
+  $('total').textContent=all.length?`মোট ৳${all.reduce((s,c)=>s+now(c.p)*c.q,0)} + ডেলিভারি চার্জ`:'';
+}
+api().then(({products})=>{
+  $('list').replaceChildren(...products.reverse().map(p=>{
+    const off=now(p)<p.price;
+    return el('div',{className:'item'},el('img',{src:p.image,alt:p.name}),
+      ...(off?[el('span',{className:'badge',textContent:Math.round((1-p.offer/p.price)*100)+'% ছাড়'})]:[]),
+      el('b',{textContent:p.name}),el('small',{textContent:p.details}),
+      el('div',{className:'price'},...(off?[el('s',{textContent:'৳'+p.price})]:[]),'৳'+now(p)),
+      el('button',{textContent:'কার্টে নিন',onclick:()=>{const c=cart.get(p.id)||{p,q:0};c.q++;cart.set(p.id,c);draw()}}));
+  }));
+  if(!products.length)$('list').textContent='শীঘ্রই পণ্য আসছে';
+}).catch(()=>$('list').textContent='পণ্য আনা যায়নি, আবার চেষ্টা করুন');
+$('order').onclick=async()=>{
+  const name=$('cn').value.trim(),phone=$('cp').value.trim(),address=$('ca').value.trim();
+  if(!cart.size||!name||!phone||!address)return alert('পণ্য বাছুন এবং নাম, মোবাইল, ঠিকানা দিন');
+  $('order').disabled=true;
+  try{const r=await api({action:'order',name,phone,address,items:[...cart.values()].map(c=>({id:c.p.id,qty:c.q}))});
+    cart.clear();draw();alert(`অর্ডার হয়েছে! নম্বর ${r.id}, মোট ৳${r.total}`)}
+  catch(e){alert(e.message)}
+  $('order').disabled=false;
+};
+</script></body></html>
